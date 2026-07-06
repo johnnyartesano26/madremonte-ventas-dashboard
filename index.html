@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ventas · Madre Monte · 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #faf7f0; --card: #fff; --text: #3d2a1d; --body: #6b5a4a; --dim: #8c7b6b;
+  --gold: #c88a3d; --gold-l: #e8a84c; --green: #4caf50; --amber: #ffc107; --red: #e57373;
+  --line: #e0d6c8; --shadow: 0 3px 14px rgba(60,40,20,.06); --radius: 14px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Inter', system-ui, sans-serif; background: var(--bg);
+  color: var(--text); min-height: 100vh; padding-bottom: 40px;
+}
+.topbar {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;
+  padding: 16px 28px; background: rgba(255,255,255,.94); border-bottom: 1px solid var(--line);
+  position: sticky; top: 0; z-index: 100; box-shadow: 0 1px 10px rgba(60,40,20,.04);
+}
+.brand h1 { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 700; }
+.brand h1 span { color: var(--gold); }
+.brand p { color: var(--dim); font-size: 11px; text-transform: uppercase; letter-spacing: .5px; }
+.pill {
+  background: #f5efe6; padding: 7px 16px; border-radius: 999px;
+  font-size: 12px; color: var(--dim); border: 1px solid var(--line);
+}
+.topbar-meta { display: flex; gap: 10px; align-items: center; }
+main { max-width: 1280px; margin: 0 auto; padding: 28px 20px; }
+.row { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 24px; }
+.card {
+  flex: 1; min-width: 340px; background: var(--card); border-radius: var(--radius);
+  padding: 22px 20px; box-shadow: var(--shadow);
+}
+.card.wide { flex: 2; min-width: 500px; margin-bottom: 24px; }
+.card h2 {
+  font-family: 'Playfair Display', serif; font-size: 18px; margin-bottom: 16px;
+  padding-bottom: 8px; border-bottom: 2px solid var(--gold); display: inline-block;
+}
+.chart-wrap { position: relative; width: 100%; }
+.chart-wrap canvas { width: 100% !important; max-height: 360px; }
+
+/* KPIs */
+.kpi-grid { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+.kpi-box {
+  flex: 1; min-width: 180px; background: var(--card); border-radius: var(--radius);
+  padding: 18px 20px; box-shadow: var(--shadow); text-align: center;
+}
+.kpi-box .kpi-val {
+  font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 700;
+  color: var(--gold); margin-bottom: 4px;
+}
+.kpi-box .kpi-label { font-size: 12px; color: var(--dim); text-transform: uppercase; letter-spacing: .5px; }
+.kpi-box .kpi-sub { font-size: 11px; color: var(--body); margin-top: 4px; }
+
+.footer {
+  text-align: center; padding: 20px; color: var(--dim); font-size: 11px;
+  border-top: 1px solid var(--line); margin-top: 20px;
+}
+.nota {
+  font-size: 11px; color: var(--dim); margin-top: 16px; text-align: center;
+  background: #fff; padding: 10px 20px; border-radius: 8px;
+}
+.nota code { font-size: 10px; background: #f5efe6; padding: 2px 6px; border-radius: 4px; }
+
+@media (max-width: 768px) { .card, .card.wide { min-width: 100%; } }
+
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <h1>📈 Ventas <span>Madre Monte</span></h1>
+    <p>Dashboard de Ventas · Ene–Jun 2026</p>
+  </div>
+  <div class="topbar-meta">
+    <span class="pill" id="pill-periodo">📅 Periodo</span>
+    <span class="pill" id="pill-generado">Generado</span>
+  </div>
+</header>
+
+<main>
+  <!-- KPIs -->
+  <section class="kpi-grid" id="kpi-grid"></section>
+
+  <!-- Evolución mensual -->
+  <div class="card wide">
+    <h2>📊 Evolución mensual de ventas</h2>
+    <div class="chart-wrap"><canvas id="chart-evolucion"></canvas></div>
+  </div>
+
+  <div class="row">
+    <!-- Distribución botellas -->
+    <div class="card">
+      <h2>🍾 Distribución por estilo (Botellas)</h2>
+      <div class="chart-wrap"><canvas id="chart-dist-bot"></canvas></div>
+    </div>
+    <!-- Distribución litros -->
+    <div class="card">
+      <h2>🛢️ Distribución por estilo (Litros)</h2>
+      <div class="chart-wrap"><canvas id="chart-dist-lit"></canvas></div>
+    </div>
+    <!-- Botellas vs Barriles -->
+    <div class="card">
+      <h2>🍾 vs 🛢️ Botellas vs Barriles</h2>
+      <div class="chart-wrap"><canvas id="chart-bot-vs-lit"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Botellas por estilo apilado -->
+  <div class="card wide">
+    <h2>🍺 Botellas por estilo y mes</h2>
+    <div class="chart-wrap"><canvas id="chart-bot-mes"></canvas></div>
+  </div>
+
+  <!-- Litros por estilo apilado -->
+  <div class="card wide">
+    <h2>💧 Litros (barril) por estilo y mes</h2>
+    <div class="chart-wrap"><canvas id="chart-lit-mes"></canvas></div>
+  </div>
+
+  <div class="row">
+    <!-- Top clientes -->
+    <div class="card">
+      <h2>🏅 Top 10 Clientes</h2>
+      <div class="chart-wrap"><canvas id="chart-clientes"></canvas></div>
+    </div>
+    <!-- Responsables -->
+    <div class="card">
+      <h2>👥 Registros por responsable</h2>
+      <div class="chart-wrap"><canvas id="chart-responsables"></canvas></div>
+    </div>
+  </div>
+
+  <p class="nota">⚠️ Fuente: <code>ventas_madre_monte.xlsx</code> (Google Forms). Algunos litros incluyen sumas manuales ("28,55 + 18,55") ya consolidadas.</p>
+</main>
+
+<footer class="footer">Dashboard de Ventas · Cervecería Madre Monte · 2026</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script id="datos">window.DATA = {
+  "generado": "2026-07-06",
+  "meses": [
+    "Dec 2025",
+    "Jan 2026",
+    "Feb 2026",
+    "Mar 2026",
+    "Apr 2026",
+    "May 2026",
+    "Jun 2026"
+  ],
+  "total_botellas": 7496,
+  "total_litros": 23572,
+  "meses_botellas": [
+    0.0,
+    1250.1,
+    1252.3,
+    1961.0,
+    1423.0,
+    1149.0,
+    461.0
+  ],
+  "meses_litros": [
+    57.1,
+    10419.4,
+    1601.6,
+    6477.8,
+    1181.4,
+    3461.2,
+    374.0
+  ],
+  "series_botellas": [
+    {
+      "estilo": "Golden Ale",
+      "color": "#E8B923",
+      "valores": [
+        0.0,
+        253.1,
+        258.0,
+        535.0,
+        300.0,
+        218.0,
+        85.0
+      ]
+    },
+    {
+      "estilo": "Irish Red Ale",
+      "color": "#B03A2E",
+      "valores": [
+        0.0,
+        220.0,
+        226.0,
+        569.0,
+        379.0,
+        231.0,
+        102.0
+      ]
+    },
+    {
+      "estilo": "APA",
+      "color": "#E39A2A",
+      "valores": [
+        0.0,
+        200.0,
+        171.0,
+        155.0,
+        129.0,
+        118.0,
+        46.0
+      ]
+    },
+    {
+      "estilo": "IPA",
+      "color": "#D68910",
+      "valores": [
+        0.0,
+        306.0,
+        260.0,
+        299.0,
+        305.0,
+        308.0,
+        131.0
+      ]
+    },
+    {
+      "estilo": "Stout",
+      "color": "#5B3A29",
+      "valores": [
+        0.0,
+        252.0,
+        322.0,
+        356.0,
+        306.0,
+        274.0,
+        97.0
+      ]
+    },
+    {
+      "estilo": "Hidromiel",
+      "color": "#F1C40F",
+      "valores": [
+        0.0,
+        0.0,
+        0.0,
+        47.0,
+        4.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "estilo": "Temporada",
+      "color": "#7DCEA0",
+      "valores": [
+        0.0,
+        19.0,
+        15.3,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "series_litros": [
+    {
+      "estilo": "Golden Ale",
+      "color": "#E8B923",
+      "valores": [
+        57.1,
+        132.8,
+        114.2,
+        92.8,
+        228.4,
+        65.7,
+        37.1
+      ]
+    },
+    {
+      "estilo": "Irish Red Ale",
+      "color": "#B03A2E",
+      "valores": [
+        0.0,
+        5183.2,
+        820.4,
+        2150.5,
+        406.8,
+        3080.5,
+        122.8
+      ]
+    },
+    {
+      "estilo": "APA",
+      "color": "#E39A2A",
+      "valores": [
+        0.0,
+        112.8,
+        205.5,
+        1927.6,
+        55.7,
+        55.7,
+        37.1
+      ]
+    },
+    {
+      "estilo": "IPA",
+      "color": "#D68910",
+      "valores": [
+        0.0,
+        4879.9,
+        245.1,
+        2025.9,
+        338.2,
+        112.8,
+        74.2
+      ]
+    },
+    {
+      "estilo": "Stout",
+      "color": "#5B3A29",
+      "valores": [
+        0.0,
+        95.7,
+        124.2,
+        169.8,
+        152.3,
+        59.1,
+        37.1
+      ]
+    },
+    {
+      "estilo": "Hidromiel",
+      "color": "#F1C40F",
+      "valores": [
+        0.0,
+        0.0,
+        92.2,
+        111.2,
+        0.0,
+        87.4,
+        65.7
+      ]
+    },
+    {
+      "estilo": "Temporada",
+      "color": "#7DCEA0",
+      "valores": [
+        0.0,
+        15.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "distribucion_botellas": [
+    {
+      "estilo": "Golden Ale",
+      "valor": 1649.1,
+      "color": "#E8B923"
+    },
+    {
+      "estilo": "Irish Red Ale",
+      "valor": 1727.0,
+      "color": "#B03A2E"
+    },
+    {
+      "estilo": "APA",
+      "valor": 819.0,
+      "color": "#E39A2A"
+    },
+    {
+      "estilo": "IPA",
+      "valor": 1609.0,
+      "color": "#D68910"
+    },
+    {
+      "estilo": "Stout",
+      "valor": 1607.0,
+      "color": "#5B3A29"
+    },
+    {
+      "estilo": "Hidromiel",
+      "valor": 51.0,
+      "color": "#F1C40F"
+    },
+    {
+      "estilo": "Temporada",
+      "valor": 34.3,
+      "color": "#7DCEA0"
+    }
+  ],
+  "distribucion_litros": [
+    {
+      "estilo": "Golden Ale",
+      "valor": 728.1,
+      "color": "#E8B923"
+    },
+    {
+      "estilo": "Irish Red Ale",
+      "valor": 11764.2,
+      "color": "#B03A2E"
+    },
+    {
+      "estilo": "APA",
+      "valor": 2394.4,
+      "color": "#E39A2A"
+    },
+    {
+      "estilo": "IPA",
+      "valor": 7676.1,
+      "color": "#D68910"
+    },
+    {
+      "estilo": "Stout",
+      "valor": 638.2,
+      "color": "#5B3A29"
+    },
+    {
+      "estilo": "Hidromiel",
+      "valor": 356.5,
+      "color": "#F1C40F"
+    },
+    {
+      "estilo": "Temporada",
+      "valor": 15.0,
+      "color": "#7DCEA0"
+    }
+  ],
+  "top_clientes": [
+    {
+      "nombre": "Bar Madre Monte",
+      "pedidos": 27
+    },
+    {
+      "nombre": "Valhala",
+      "pedidos": 17
+    },
+    {
+      "nombre": "Km0",
+      "pedidos": 12
+    },
+    {
+      "nombre": "Cafe Zeppeling",
+      "pedidos": 12
+    },
+    {
+      "nombre": "La Local",
+      "pedidos": 11
+    },
+    {
+      "nombre": "Pizza y Pola",
+      "pedidos": 11
+    },
+    {
+      "nombre": "Bar",
+      "pedidos": 8
+    },
+    {
+      "nombre": "Muestras",
+      "pedidos": 8
+    }
+  ],
+  "responsables": [
+    {
+      "nombre": "Wilson",
+      "registros": 225
+    },
+    {
+      "nombre": "Kike",
+      "registros": 86
+    },
+    {
+      "nombre": "Juliana",
+      "registros": 3
+    },
+    {
+      "nombre": "Johnny",
+      "registros": 3
+    },
+    {
+      "nombre": "Mauricio",
+      "registros": 3
+    },
+    {
+      "nombre": "Recorrido",
+      "registros": 1
+    }
+  ],
+  "ticket_promedio_bot": 20.4,
+  "total_registros": 368
+};
+</script>
+<script>
+/* ═══ DASHBOARD DE VENTAS · Madre Monte 2026 ═══ */
+(function () {
+  const D = window.DATA;
+  if (!D) { document.body.innerHTML = '<p style="padding:40px">No se pudieron cargar los datos (datos.js).</p>'; return; }
+
+  const fmt = n => n.toLocaleString('es-CO');
+
+  /* ── Meta pills ── */
+  document.getElementById('pill-periodo').textContent = '📅 ' + D.meses[0] + ' — ' + D.meses[D.meses.length - 1];
+  document.getElementById('pill-generado').textContent = 'Generado ' + D.generado;
+
+  /* ── KPIs ── */
+  const kpis = [
+    { val: fmt(D.total_botellas), label: 'Botellas vendidas', sub: 'unidades' },
+    { val: fmt(D.total_litros), label: 'Litros despachados', sub: 'barril / granel' },
+    { val: fmt(D.total_registros), label: 'Registros', sub: 'despachos/remisiones' },
+    { val: D.top_clientes.length, label: 'Clientes top', sub: 'recurrentes' },
+  ];
+  document.getElementById('kpi-grid').innerHTML = kpis.map(k =>
+    `<div class="kpi-box"><div class="kpi-val">${k.val}</div>
+      <div class="kpi-label">${k.label}</div><div class="kpi-sub">${k.sub}</div></div>`
+  ).join('');
+
+  const gridColor = '#e8e0d6';
+  const baseOpts = (xTitle, yTitle) => ({
+    responsive: true, maintainAspectRatio: true,
+    plugins: { legend: { labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 } } } },
+    scales: {
+      x: { title: { display: true, text: xTitle }, grid: { display: false } },
+      y: { title: { display: true, text: yTitle }, grid: { color: gridColor }, beginAtZero: true },
+    }
+  });
+
+  /* ── Evolución mensual (líneas: botellas + litros) ── */
+  new Chart(document.getElementById('chart-evolucion'), {
+    type: 'line',
+    data: {
+      labels: D.meses,
+      datasets: [
+        { label: 'Botellas', data: D.meses_botellas, borderColor: '#c88a3d',
+          backgroundColor: 'rgba(200,138,61,.08)', borderWidth: 3, tension: .3,
+          pointRadius: 5, pointBackgroundColor: '#c88a3d', yAxisID: 'y', fill: true },
+        { label: 'Litros', data: D.meses_litros, borderColor: '#B03A2E',
+          borderWidth: 3, tension: .3, pointRadius: 5, pointBackgroundColor: '#B03A2E',
+          yAxisID: 'y1', fill: false },
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true,
+      interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { labels: { usePointStyle: true, boxWidth: 8 } } },
+      scales: {
+        x: { title: { display: true, text: 'Mes' }, grid: { display: false } },
+        y: { position: 'left', title: { display: true, text: 'Botellas (unidades)' },
+             grid: { color: gridColor }, beginAtZero: true },
+        y1: { position: 'right', title: { display: true, text: 'Litros' },
+              grid: { drawOnChartArea: false }, beginAtZero: true },
+      }
+    }
+  });
+
+  /* ── Distribución por estilo (dona) — Botellas ── */
+  new Chart(document.getElementById('chart-dist-bot'), {
+    type: 'doughnut',
+    data: {
+      labels: D.distribucion_botellas.map(d => d.estilo),
+      datasets: [{ data: D.distribucion_botellas.map(d => d.valor),
+        backgroundColor: D.distribucion_botellas.map(d => d.color), borderColor: '#fff', borderWidth: 2 }]
+    },
+    options: {
+      responsive: true, cutout: '60%',
+      plugins: {
+        legend: { position: 'bottom', labels: { boxWidth: 12, padding: 10, font: { size: 11 } } },
+        tooltip: { callbacks: { label: c => c.label + ': ' + fmt(c.raw) + ' bot' } }
+      }
+    }
+  });
+
+  /* ── Distribución por estilo (dona) — Litros ── */
+  new Chart(document.getElementById('chart-dist-lit'), {
+    type: 'doughnut',
+    data: {
+      labels: D.distribucion_litros.map(d => d.estilo),
+      datasets: [{ data: D.distribucion_litros.map(d => d.valor),
+        backgroundColor: D.distribucion_litros.map(d => d.color), borderColor: '#fff', borderWidth: 2 }]
+    },
+    options: {
+      responsive: true, cutout: '60%',
+      plugins: {
+        legend: { position: 'bottom', labels: { boxWidth: 12, padding: 10, font: { size: 11 } } },
+        tooltip: { callbacks: { label: c => c.label + ': ' + fmt(c.raw) + ' L' } }
+      }
+    }
+  });
+
+  /* ── Botellas vs Barriles (dona) ── */
+  new Chart(document.getElementById('chart-bot-vs-lit'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Botellas (' + fmt(D.total_botellas) + ' und)', 'Litros barril (' + fmt(D.total_litros) + ' L)'],
+      datasets: [{ data: [D.total_botellas, D.total_litros],
+        backgroundColor: ['#c88a3d', '#B03A2E'], borderColor: '#fff', borderWidth: 2 }]
+    },
+    options: {
+      responsive: true, cutout: '55%',
+      plugins: {
+        legend: { position: 'bottom', labels: { boxWidth: 12, padding: 10, font: { size: 11 } } },
+        tooltip: { callbacks: { label: (c) => {
+          const pct = Math.round(c.raw / (D.total_botellas + D.total_litros) * 100);
+          return c.label + ' — ' + pct + '%';
+        }}}
+      }
+    }
+  });
+
+  /* ── Botellas por estilo y mes (barras apiladas) ── */
+  new Chart(document.getElementById('chart-bot-mes'), {
+    type: 'bar',
+    data: {
+      labels: D.meses,
+      datasets: D.series_botellas.map(s => ({
+        label: s.estilo, data: s.valores, backgroundColor: s.color, borderWidth: 0,
+      }))
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true,
+      plugins: { legend: { labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 } } } },
+      scales: {
+        x: { stacked: true, title: { display: true, text: 'Mes' }, grid: { display: false } },
+        y: { stacked: true, title: { display: true, text: 'Botellas (unidades)' },
+             grid: { color: gridColor }, beginAtZero: true },
+      }
+    }
+  });
+
+  /* ── Litros por estilo y mes (barras apiladas) ── */
+  new Chart(document.getElementById('chart-lit-mes'), {
+    type: 'bar',
+    data: {
+      labels: D.meses,
+      datasets: D.series_litros.map(s => ({
+        label: s.estilo, data: s.valores, backgroundColor: s.color, borderWidth: 0,
+      }))
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true,
+      plugins: { legend: { labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 } } } },
+      scales: {
+        x: { stacked: true, title: { display: true, text: 'Mes' }, grid: { display: false } },
+        y: { stacked: true, title: { display: true, text: 'Litros' },
+             grid: { color: gridColor }, beginAtZero: true },
+      }
+    }
+  });
+
+  /* ── Top clientes (barras horizontales) ── */
+  new Chart(document.getElementById('chart-clientes'), {
+    type: 'bar',
+    data: {
+      labels: D.top_clientes.map(c => c.nombre),
+      datasets: [{ label: 'Pedidos', data: D.top_clientes.map(c => c.pedidos),
+        backgroundColor: 'rgba(200,138,61,.8)', borderColor: '#fff', borderWidth: 1, borderRadius: 6 }]
+    },
+    options: {
+      indexAxis: 'y', responsive: true, maintainAspectRatio: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { title: { display: true, text: 'N.º de pedidos / despachos' }, grid: { color: gridColor }, beginAtZero: true },
+        y: { title: { display: true, text: 'Cliente' }, grid: { display: false }, ticks: { font: { size: 11 } } },
+      }
+    }
+  });
+
+  /* ── Responsables (barras) ── */
+  new Chart(document.getElementById('chart-responsables'), {
+    type: 'bar',
+    data: {
+      labels: D.responsables.map(r => r.nombre),
+      datasets: [{ label: 'Registros', data: D.responsables.map(r => r.registros),
+        backgroundColor: 'rgba(176,58,46,.75)', borderColor: '#fff', borderWidth: 1, borderRadius: 6 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { title: { display: true, text: 'Responsable' }, grid: { display: false } },
+        y: { title: { display: true, text: 'N.º de registros' }, grid: { color: gridColor }, beginAtZero: true },
+      }
+    }
+  });
+})();
+
+</script>
+</body>
+</html>
